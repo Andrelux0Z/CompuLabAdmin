@@ -7,7 +7,7 @@ name = "compulab"
 version = "0.1.0"
 description = "Núcleo de CompuLabAdmin: administración de los laboratorios de cómputo del TEC."
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
