@@ -16,6 +16,8 @@ pytest                        # corre todas las pruebas
 lint-imports                  # verifica la regla de capas
 ```
 
+Para ver las pantallas de demostración, abrir `frontend/pantallas/index.html` en el navegador.
+
 ## Equipo
 
 Alina Valeria Rodriguez Wong y Andrés Gabriel Padilla Robles
