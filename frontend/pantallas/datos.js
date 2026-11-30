@@ -2,6 +2,7 @@
 const DATOS = {
   semana: { lunes: "2026-11-23", etiqueta: "Semana del 23 al 29 de noviembre de 2026" },
   dias: ["Lun 23", "Mar 24", "Mié 25", "Jue 26", "Vie 27", "Sáb 28", "Dom 29"],
+  hoy: 1, // martes 24: los días anteriores ya pasaron
   laboratorios: [
     { id: "LAB1", nombre: "Laboratorio 1", campus: "Cartago" },
     { id: "LAB2", nombre: "Laboratorio 2", campus: "Cartago" },
@@ -16,6 +17,9 @@ const DATOS = {
       disponibilidad: { 2: [13, 21], 3: [13, 21], 4: [13, 21], 6: [8, 14] } },
     { id: "A4", nombre: "Diego Solís", categoria: "B", tope: 16,
       disponibilidad: { 0: [7, 12], 3: [7, 12], 4: [7, 12] } },
+    // Asistente de ejemplo para demostraciones: disponible toda la semana, de 7:00 a 21:00.
+    { id: "A5", nombre: "Andrés Padilla", categoria: "A", tope: 40,
+      disponibilidad: { 0: [7, 21], 1: [7, 21], 2: [7, 21], 3: [7, 21], 4: [7, 21], 5: [7, 21], 6: [7, 21] } },
   ],
   // dia: 0 = lunes. Horas enteras. estado: cubierto | ofrecido | sin-asignar | no-cubierto
   turnos: [
@@ -54,7 +58,7 @@ const DATOS = {
       { id: "A4", nombre: "Diego Solís", categoria: "B", normales: 38, recargo: 0, sobreTope: 0 },
     ],
     constancias: [
-      { fecha: "5 nov 2026", autor: "Coord. de soporte", texto: "Ajuste de 1 h a Diego Solís pagado por fuera del sistema (marca de salida olvidada el 14 oct)." },
+      { fecha: "5 de noviembre de 2026", autor: "Coordinación de Soporte", texto: "Ajuste de 1 h a Diego Solís pagado por fuera del sistema (marca de salida olvidada el 14 oct)." },
     ],
   },
 };

@@ -5,23 +5,37 @@
   <title>CompuLabAdmin</title>
   <link rel="stylesheet" href="estilos.css">
   <style>
-    .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .menu a { text-decoration: none; color: inherit; }
-    .menu .tarjeta:hover { border-color: var(--primario); }
-    .menu h2 { font-size: 17px; margin: 0 0 6px; }
-    .menu p { margin: 0; color: var(--suave); }
+    main { max-width: 880px; }
+    .intro { font-size: 19px; color: var(--tinta-suave); max-width: 60ch; margin: 12px 0 36px; }
+    .pantallas { list-style: none; margin: 0; padding: 0; border-top: 4px solid var(--tinta); }
+    .pantallas li { border-bottom: 1px solid var(--linea); }
+    .pantallas a { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 8px 32px; padding: 22px 4px;
+      text-decoration: none; }
+    .pantallas a:hover { background: var(--hoja); }
+    .pantallas a:hover .nombre { text-decoration: underline; text-decoration-color: var(--marcador); text-decoration-thickness: 6px; text-underline-offset: -1px; }
+    .pantallas .nombre { font: 700 32px/1.05 var(--condensada); }
+    .pantallas .para { display: block; font-size: 15px; color: var(--tinta-suave); margin-top: 4px; font-family: var(--texto); font-weight: 400; }
+    @media (max-width: 640px) { .pantallas a { grid-template-columns: 1fr; } }
+    .pie { margin-top: 28px; color: var(--tinta-suave); font-size: 15px; }
   </style>
 </head>
 <body>
-  <header class="barra"><a class="marca" href="index.html">CompuLabAdmin</a></header>
+  <header class="cabecera"><div class="cabecera-interior">
+    <a class="marca" href="index.html">CompuLab</a>
+    <nav><a href="horario.html">Horario</a><a href="reservar.html">Reservar</a><a href="cierre.html">Cierre de mes</a></nav>
+  </div></header>
   <main>
-    <h1>Pantallas de demostración</h1>
-    <p class="sub">Datos fijos; no se conectan a la base de datos.</p>
-    <div class="menu">
-      <a href="horario.html"><div class="tarjeta"><h2>Horario semanal</h2><p>Coordinador de laboratorio: arma turnos con las reglas validadas en vivo.</p></div></a>
-      <a href="reservar.html"><div class="tarjeta"><h2>Reservar máquina</h2><p>Estudiante, en el celular: solo franjas abiertas y máquinas libres.</p></div></a>
-      <a href="cierre.html"><div class="tarjeta"><h2>Cierre de mes</h2><p>Coordinador de soporte: pago por asistente, horas sin pagar y archivo para Becas.</p></div></a>
-    </div>
+    <h1>Laboratorios de la Escuela de Computación</h1>
+    <p class="intro">Quién abre cada laboratorio, qué máquina está libre y cuánto se le paga a cada asistente a fin de mes.</p>
+    <ul class="pantallas">
+      <li><a href="horario.html"><span class="nombre">Horario de la semana<span class="para">Para quien coordina un laboratorio</span></span>
+        <span>Asignar turnos sin choques ni horas de más, y ver qué turnos quedaron sin nadie.</span></a></li>
+      <li><a href="reservar.html"><span class="nombre">Reservar una máquina<span class="para">Para estudiantes, desde el celular</span></span>
+        <span>Elegir un día y una hora con el laboratorio abierto, y una máquina libre en el plano de la sala.</span></a></li>
+      <li><a href="cierre.html"><span class="nombre">Cierre de mes<span class="para">Para la Coordinación de Soporte</span></span>
+        <span>Lo que se le paga a cada asistente, las horas que pasaron del tope y el archivo para Becas.</span></a></li>
+    </ul>
+    <p class="pie">Pantallas de demostración con datos de ejemplo: no están conectadas al sistema.</p>
   </main>
 </body>
 </html>

@@ -2,151 +2,205 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reservar máquina · CompuLabAdmin</title>
+  <title>Reservar una máquina | CompuLabAdmin</title>
   <link rel="stylesheet" href="estilos.css">
   <style>
     main { max-width: 560px; }
-    .paso { margin-bottom: 16px; }
-    .paso h2 { font-size: 15px; margin: 0 0 8px; }
-    .paso h2 span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-      background: var(--primario); color: #fff; font-size: 12px; margin-right: 6px; }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit;
-      cursor: pointer; min-height: 44px; }
-    .chip[aria-pressed="true"] { background: var(--primario); color: #fff; border-color: var(--primario); }
-    .chip:disabled { color: var(--gris); background: var(--gris-suave); cursor: not-allowed; text-decoration: line-through; }
-    .maquinas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .pc { border: 2px solid var(--borde); border-radius: 8px; background: #fff; padding: 8px 4px; font: inherit;
-      font-size: 13px; cursor: pointer; min-height: 56px; }
-    .pc small { display: block; font-size: 11px; color: var(--suave); }
-    .pc[aria-pressed="true"] { border-color: var(--primario); background: var(--primario-suave); }
-    .pc:disabled { cursor: not-allowed; background: var(--gris-suave); color: var(--gris); }
-    .pc.ocupada:disabled small { color: var(--error); }
-    .reglas { list-style: none; padding: 0; margin: 0; font-size: 14px; }
-    .reglas li { padding: 4px 0; }
-    .resumen { font-size: 14px; color: var(--suave); }
+    .paso { padding: 22px 0; border-top: 2px solid var(--tinta); }
+    .paso h2 { display: flex; gap: 12px; align-items: baseline; margin-bottom: 14px; }
+    .paso h2 .n { font: 700 28px/1 var(--condensada); color: var(--tinta-suave); }
+    .ayuda { color: var(--tinta-suave); font-size: 15px; margin-top: 10px; }
+
+    /* Tira de días, como un calendario de pared */
+    .dias { display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid var(--tinta); background: var(--hoja); }
+    .dias button { font: inherit; background: none; border: 0; border-left: 1px solid var(--linea); padding: 8px 0 10px;
+      cursor: pointer; color: var(--tinta); min-height: 64px; }
+    .dias button:first-child { border-left: 0; }
+    .dias .nombre { display: block; font-size: 13px; }
+    .dias .fecha { font: 700 24px/1 var(--condensada); }
+    .dias button[aria-pressed="true"] { background: var(--tinta); color: var(--hoja); }
+    .dias button:disabled { color: var(--apagado); cursor: not-allowed;
+      background: repeating-linear-gradient(135deg, transparent 0 6px, var(--apagado-fondo) 6px 7px); }
+
+    .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+    .horas button { font: 700 19px/1 var(--condensada); background: var(--hoja); color: var(--tinta);
+      border: 2px solid var(--linea); border-radius: 3px; padding: 12px 0; cursor: pointer; }
+    .horas button:hover { border-color: var(--tinta); }
+    .horas button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--hoja); }
+    .duracion { display: flex; gap: 0; margin-top: 14px; border: 2px solid var(--tinta); width: max-content; }
+    .duracion button { font: inherit; background: var(--hoja); border: 0; border-left: 2px solid var(--tinta);
+      padding: 10px 16px; cursor: pointer; color: var(--tinta); }
+    .duracion button:first-child { border-left: 0; }
+    .duracion button[aria-pressed="true"] { background: var(--tinta); color: var(--hoja); }
+
+    /* La sala vista desde arriba */
+    .sala { background: var(--hoja); border: 2px solid var(--tinta); padding: 0 16px 20px; position: relative; }
+    .pizarra { margin: 0 auto 22px; width: 60%; text-align: center; font-size: 13px; color: var(--tinta-suave);
+      border: 2px solid var(--tinta); border-top: 0; padding: 4px 0; }
+    .mesas { display: grid; grid-template-columns: 1fr 1fr 18px 1fr 1fr; gap: 12px 8px; }
+    .pasillo { grid-column: 3; }
+    .pc { font: 700 16px/1 var(--condensada); border: 2px solid var(--tinta); background: var(--hoja); color: var(--tinta);
+      border-radius: 2px; padding: 10px 0 8px; cursor: pointer; position: relative; }
+    .pc::after { content: ""; display: block; width: 40%; height: 4px; margin: 6px auto 0; background: currentColor; opacity: .35; }
+    .pc small { display: block; font: 400 12px/1.2 var(--texto); margin-top: 4px; }
+    .pc:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--marcador); }
+    .pc[aria-pressed="true"] { background: var(--tinta); color: var(--hoja); }
+    .pc.ocupada { border-color: var(--error); color: var(--error); background: var(--error-fondo); cursor: not-allowed; }
+    .pc.fuera { border-color: var(--apagado); color: var(--apagado); cursor: not-allowed;
+      background: repeating-linear-gradient(45deg, var(--hoja) 0 5px, var(--apagado-fondo) 5px 9px); }
+    .pc.esperando { border-color: var(--linea); color: var(--apagado); cursor: not-allowed; }
+    .puerta { position: absolute; right: 22px; bottom: -2px; width: 56px; height: 0; border-bottom: 2px solid var(--hoja); }
+    .puerta span { position: absolute; right: 0; top: 4px; font-size: 12px; color: var(--tinta-suave); }
+    .convenciones { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
+
+    .resumen { font-size: 18px; line-height: 1.45; }
+    .resumen strong { font-family: var(--condensada); font-size: 22px; }
+    .reglas { list-style: none; padding: 0; margin: 14px 0 0; }
+    .reglas li { padding: 6px 0; display: flex; gap: 10px; }
+    .reglas li::before { content: "✓"; font-weight: 700; color: var(--ok); width: 14px; }
+    .reglas li.falla::before { content: "✕"; color: var(--error); }
   </style>
 </head>
 <body>
-  <header class="barra">
-    <a class="marca" href="index.html">CompuLabAdmin</a>
+  <header class="cabecera"><div class="cabecera-interior">
+    <a class="marca" href="index.html">CompuLab</a>
     <nav><a href="horario.html">Horario</a><a href="reservar.html" aria-current="page">Reservar</a><a href="cierre.html">Cierre de mes</a></nav>
-    <span class="rol" id="rol"></span>
-  </header>
+    <span class="quien" id="rol"></span>
+  </div></header>
   <main>
-    <h1>Reservar una máquina</h1>
-    <p class="sub">Solo se muestran los días y horas en que el laboratorio estará abierto.</p>
+    <div class="encabezado-pagina">
+      <div>
+        <h1>Reservar una máquina</h1>
+        <p class="detalle">Solo aparecen los días y horas en que hay un asistente abriendo el laboratorio.</p>
+      </div>
+    </div>
 
-    <section class="tarjeta paso">
-      <h2><span>1</span>Laboratorio</h2>
+    <section class="paso">
+      <h2><span class="n">1</span>Laboratorio</h2>
       <select id="lab" aria-label="Laboratorio"></select>
     </section>
 
-    <section class="tarjeta paso">
-      <h2><span>2</span>Día</h2>
-      <div class="chips" id="dias" role="group" aria-label="Día"></div>
+    <section class="paso">
+      <h2><span class="n">2</span>Día</h2>
+      <div class="dias" id="dias" role="group" aria-label="Día"></div>
     </section>
 
-    <section class="tarjeta paso">
-      <h2><span>3</span>Hora y duración</h2>
-      <div class="chips" id="inicios" role="group" aria-label="Hora de inicio"></div>
-      <label for="duracion">Duración (máximo 2 h)</label>
-      <select id="duracion"><option value="1">1 hora</option><option value="1.5">1 h 30 min</option><option value="2" selected>2 horas</option></select>
-      <p class="resumen" id="abierto"></p>
-    </section>
-
-    <section class="tarjeta paso">
-      <h2><span>4</span>Máquina</h2>
-      <div class="leyenda">
-        <span class="estado ok">● Libre</span><span class="estado error">✕ Ocupada</span><span class="estado fuera">⚠ Fuera de servicio</span>
+    <section class="paso">
+      <h2><span class="n">3</span>Hora</h2>
+      <div class="horas" id="inicios" role="group" aria-label="Hora de inicio"></div>
+      <div class="duracion" id="duracion" role="group" aria-label="Duración">
+        <button type="button" data-duracion="1" aria-pressed="false">1 hora</button>
+        <button type="button" data-duracion="1.5" aria-pressed="false">1 h 30</button>
+        <button type="button" data-duracion="2" aria-pressed="true">2 horas</button>
       </div>
-      <div class="maquinas" id="maquinas" role="group" aria-label="Máquinas"></div>
+      <p class="ayuda" id="abierto"></p>
     </section>
 
-    <section class="tarjeta paso">
-      <h2><span>5</span>Confirmar</h2>
+    <section class="paso">
+      <h2><span class="n">4</span>Máquina</h2>
+      <div class="sala">
+        <div class="pizarra">Pizarra</div>
+        <div class="mesas" id="maquinas" role="group" aria-label="Máquinas del laboratorio"></div>
+        <div class="puerta"><span>Puerta</span></div>
+      </div>
+      <div class="convenciones">
+        <span class="estado ok">Libre</span><span class="estado error">Reservada</span><span class="estado fuera">Dañada</span>
+      </div>
+    </section>
+
+    <section class="paso">
+      <h2><span class="n">5</span>Confirmar</h2>
+      <p class="resumen" id="resumen">Elija día, hora y máquina.</p>
       <ul class="reglas" id="reglas"></ul>
-      <div id="mensaje" class="mensaje oculto" role="status" aria-live="polite"></div>
-      <button class="boton" id="confirmar" style="width:100%;margin-top:12px" disabled>Reservar</button>
+      <div id="mensaje" class="aviso-linea oculto" role="status" aria-live="polite"></div>
+      <button class="boton" id="confirmar" style="width:100%;margin-top:16px" disabled>Reservar</button>
     </section>
   </main>
   <script src="datos.js"></script>
   <script>
     const est = { ...DATOS.estudiante };
-    const sel = { lab: "LAB1", dia: null, inicio: null, maquina: null };
+    const sel = { lab: "LAB1", dia: null, inicio: null, maquina: null, duracion: 2 };
     const reservas = DATOS.reservas.map(r => ({ ...r }));
-    document.getElementById("rol").textContent = `Estudiante · ${est.nombre}`;
-
     const $ = id => document.getElementById(id);
-    $("lab").innerHTML = DATOS.laboratorios.map(l => `<option value="${l.id}">${l.nombre} · ${l.campus}</option>`).join("");
+    $("rol").textContent = est.nombre;
+    $("lab").innerHTML = DATOS.laboratorios.map(l => `<option value="${l.id}">${l.nombre}, ${l.campus}</option>`).join("");
 
-    // El laboratorio está abierto donde hay un turno asignado (cubierto u ofrecido).
+    // El laboratorio está abierto donde hay un turno con asistente (cubierto u ofrecido).
     const turnosAbiertos = dia => DATOS.turnos.filter(t => t.lab === sel.lab && t.dia === dia && t.asistente &&
       ["cubierto", "ofrecido"].includes(t.estado));
     const abiertoEn = (dia, ini, fin) => {
-      // une turnos contiguos y verifica que cubran [ini, fin)
       let cursor = ini;
       for (const t of turnosAbiertos(dia).sort((a, b) => a.inicio - b.inicio))
         if (t.inicio <= cursor && t.fin > cursor) cursor = t.fin;
       return cursor >= fin;
     };
-    const duracion = () => +$("duracion").value;
+    const duracionTexto = d => d === 1 ? "1 hora" : d === 1.5 ? "1 h 30 min" : `${d} horas`;
 
     function pintarDias() {
       $("dias").innerHTML = DATOS.dias.map((d, i) => {
-        const abierto = turnosAbiertos(i).length > 0 && i >= 1; // lunes ya pasó
-        return `<button class="chip" data-dia="${i}" aria-pressed="${sel.dia === i}" ${abierto ? "" : "disabled"}
-          title="${abierto ? "" : "Laboratorio cerrado"}">${d}</button>`;
+        const [nombre, fecha] = d.split(" ");
+        const abierto = turnosAbiertos(i).length > 0 && i >= DATOS.hoy;
+        return `<button type="button" data-dia="${i}" aria-pressed="${sel.dia === i}" ${abierto ? "" : "disabled"}
+          aria-label="${d}${abierto ? "" : ", cerrado"}"><span class="nombre">${nombre}</span><span class="fecha">${fecha}</span></button>`;
       }).join("");
     }
 
     function pintarInicios() {
-      if (sel.dia === null) { $("inicios").innerHTML = `<span class="resumen">Elija un día primero.</span>`; $("abierto").textContent = ""; return; }
+      if (sel.dia === null) { $("inicios").innerHTML = `<p class="ayuda">Primero elija un día.</p>`; $("abierto").textContent = ""; return; }
       const posibles = [];
-      for (let h = 7; h < 21; h += 0.5) if (abiertoEn(sel.dia, h, h + duracion())) posibles.push(h);
+      for (let h = 7; h < 21; h += 0.5) if (abiertoEn(sel.dia, h, h + sel.duracion)) posibles.push(h);
       if (!posibles.includes(sel.inicio)) sel.inicio = null;
       $("inicios").innerHTML = posibles.map(h =>
-        `<button class="chip" data-inicio="${h}" aria-pressed="${sel.inicio === h}">${hora(h)}</button>`).join("")
-        || `<span class="resumen">No hay franjas abiertas de esa duración.</span>`;
-      $("abierto").textContent = "Abierto: " + turnosAbiertos(sel.dia).map(t => `${hora(t.inicio)}–${hora(t.fin)}`).join(", ");
+        `<button type="button" data-inicio="${h}" aria-pressed="${sel.inicio === h}">${hora(h)}</button>`).join("")
+        || `<p class="ayuda">Ese día no hay ${duracionTexto(sel.duracion)} seguidas con el laboratorio abierto. Pruebe una duración menor.</p>`;
+      $("abierto").textContent = "Ese día está abierto de " + turnosAbiertos(sel.dia).map(t => `${hora(t.inicio)} a ${hora(t.fin)}`).join(" y de ") + ".";
     }
 
     function pintarMaquinas() {
       const lista = DATOS.maquinas[sel.lab] || [];
-      if (!lista.length) { $("maquinas").innerHTML = `<span class="resumen">Sin datos de demostración para este laboratorio.</span>`; return; }
-      $("maquinas").innerHTML = lista.map(m => {
-        const fin = sel.inicio + duracion();
+      if (!lista.length) { $("maquinas").innerHTML = `<p class="ayuda" style="grid-column:1/-1">No hay datos de ejemplo para este laboratorio.</p>`; return; }
+      const fin = sel.inicio + sel.duracion;
+      const botones = lista.map(m => {
         const ocupada = sel.inicio !== null && reservas.some(r => r.maquina === m.id && r.dia === sel.dia && r.inicio < fin && sel.inicio < r.fin);
-        const estado = !m.enServicio ? ["fuera", "Fuera de servicio"] : ocupada ? ["ocupada", "Ocupada"] : ["libre", "Libre"];
-        const deshabilitada = sel.inicio === null || estado[0] !== "libre";
-        if (deshabilitada && sel.maquina === m.id) sel.maquina = null;
-        return `<button class="pc ${estado[0]}" data-maquina="${m.id}" aria-pressed="${sel.maquina === m.id}" ${deshabilitada ? "disabled" : ""}>
-          ${m.id}<small>${estado[0] === "fuera" ? "⚠ " : estado[0] === "ocupada" ? "✕ " : "● "}${estado[1]}</small></button>`;
-      }).join("");
+        const [clase, texto] = !m.enServicio ? ["fuera", "Dañada"] : sel.inicio === null ? ["esperando", ""] : ocupada ? ["ocupada", "Reservada"] : ["libre", "Libre"];
+        const bloqueada = clase !== "libre";
+        if (bloqueada && sel.maquina === m.id) sel.maquina = null;
+        return `<button type="button" class="pc ${clase}" data-maquina="${m.id}" aria-pressed="${sel.maquina === m.id}" ${bloqueada ? "disabled" : ""}
+          aria-label="${m.id}${texto ? ", " + texto : ""}">${m.id.replace("PC-", "")}${texto ? `<small>${texto}</small>` : ""}</button>`;
+      });
+      // filas de 4 con un pasillo al centro
+      let html = "";
+      botones.forEach((b, i) => { html += b; if (i % 4 === 1) html += `<span class="pasillo" aria-hidden="true"></span>`; });
+      $("maquinas").innerHTML = html;
     }
 
     function pintarReglas() {
-      const d = duracion(), total = est.horasSemana + d;
+      const d = sel.duracion, total = est.horasSemana + d;
       const reglas = [
-        [d <= 2, `Duración ${d} h (máximo 2 h)`],
-        [!est.reservaActiva, est.reservaActiva ? `Ya tiene una reserva activa: ${est.reservaActiva}` : "Sin otra reserva activa"],
-        [total <= 6, `Horas esta semana: ${est.horasSemana} + ${d} = ${total} de 6 h`],
+        [!est.reservaActiva, est.reservaActiva ? `Ya tiene una reserva: ${est.reservaActiva}.` : "No tiene otra reserva pendiente."],
+        [total <= 6, `Esta semana lleva ${est.horasSemana} h reservadas; con esta llegaría a ${total} de 6 h.`],
       ];
-      $("reglas").innerHTML = reglas.map(([ok, t]) => `<li>${ok ? "✓" : "✕"} ${t}</li>`).join("");
-      const listo = sel.dia !== null && sel.inicio !== null && sel.maquina && reglas.every(r => r[0]);
-      $("confirmar").disabled = !listo;
+      $("reglas").innerHTML = reglas.map(([ok, t]) => `<li class="${ok ? "" : "falla"}">${t}</li>`).join("");
+      const listo = sel.dia !== null && sel.inicio !== null && sel.maquina;
+      $("resumen").innerHTML = listo
+        ? `<strong>${sel.maquina}</strong>, ${DATOS.dias[sel.dia]}, de ${hora(sel.inicio)} a ${hora(sel.inicio + d)}.`
+        : "Elija día, hora y máquina.";
+      $("confirmar").disabled = !(listo && reglas.every(r => r[0]));
       return reglas.find(r => !r[0]);
     }
 
-    function pintarTodo() { pintarDias(); pintarInicios(); pintarMaquinas(); pintarReglas(); }
+    function pintarTodo() {
+      pintarDias(); pintarInicios(); pintarMaquinas(); pintarReglas();
+      document.querySelectorAll("#duracion button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.duracion === sel.duracion));
+    }
 
     $("lab").addEventListener("change", e => { Object.assign(sel, { lab: e.target.value, dia: null, inicio: null, maquina: null }); pintarTodo(); });
-    $("duracion").addEventListener("change", pintarTodo);
     document.addEventListener("click", e => {
       const b = e.target.closest("button");
-      if (!b || b.disabled) return;
+      if (!b || b.disabled || b.id === "confirmar") return;
       if (b.dataset.dia) { sel.dia = +b.dataset.dia; sel.inicio = null; sel.maquina = null; }
       else if (b.dataset.inicio) { sel.inicio = +b.dataset.inicio; sel.maquina = null; }
+      else if (b.dataset.duracion) { sel.duracion = +b.dataset.duracion; sel.maquina = null; }
       else if (b.dataset.maquina) { sel.maquina = b.dataset.maquina; }
       else return;
       $("mensaje").classList.add("oculto");
@@ -158,12 +212,12 @@
       const msg = $("mensaje");
       msg.classList.remove("oculto", "ok", "error");
       if (fallo) { msg.classList.add("error"); msg.textContent = fallo[1]; return; }
-      const fin = sel.inicio + duracion();
+      const fin = sel.inicio + sel.duracion;
       reservas.push({ maquina: sel.maquina, dia: sel.dia, inicio: sel.inicio, fin });
-      est.horasSemana += duracion();
-      est.reservaActiva = `${sel.maquina}, ${DATOS.dias[sel.dia]} ${hora(sel.inicio)}–${hora(fin)}`;
+      est.horasSemana += sel.duracion;
+      est.reservaActiva = `${sel.maquina}, ${DATOS.dias[sel.dia]}, de ${hora(sel.inicio)} a ${hora(fin)}`;
       msg.classList.add("ok");
-      msg.textContent = `Reservada ${est.reservaActiva}. Si no llega antes de las ${hora(sel.inicio + 0.25)}, la máquina se libera.`;
+      msg.textContent = `Reservada: ${est.reservaActiva}. Si no llega antes de las ${hora(sel.inicio + 0.25)}, la máquina queda libre para otra persona.`;
       sel.maquina = null;
       pintarMaquinas(); pintarReglas();
     });
