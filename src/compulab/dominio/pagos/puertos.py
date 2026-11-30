@@ -1,17 +1,14 @@
-"""Puertos del módulo de pago. Los adaptadores reales viven en infraestructura.
-
-ExportadorPago (archivo para Becas) está en compulab.aplicacion.puertos_pago.
-"""
+"""Puertos del módulo de pago. Los adaptadores reales viven en infraestructura."""
 
 from __future__ import annotations
 
 from datetime import date
-from typing import Protocol
+from typing import Protocol, Sequence
 
 from compulab.dominio.compartido import Franja
 from compulab.dominio.pagos.cierre import CierreMensual
 from compulab.dominio.pagos.tarifas import Recargo, Tarifa
-from compulab.dominio.pagos.tipos import MarcaTrabajada
+from compulab.dominio.pagos.tipos import LineaPago, MarcaTrabajada
 
 
 class RepositorioCierres(Protocol):
@@ -36,5 +33,7 @@ class ConfiguracionTarifas(Protocol):
         ...
 
 
-class Notificador(Protocol):
-    def notificar(self, destinatario: str, mensaje: str) -> None: ...
+class ExportadorPago(Protocol):
+    def exportar(self, anio: int, mes: int, lineas: Sequence[LineaPago]) -> str:
+        """Genera el archivo del cierre para Becas/Planilla y devuelve su ubicación."""
+        ...

@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from compulab.aplicacion.puertos_pago import ExportadorPago
-from compulab.dominio.compartido import Franja, Semana
+from compulab.dominio.compartido import Franja, Notificador, Semana
 from compulab.dominio.compartido.reloj import Reloj
 from compulab.dominio.pagos import (
     MesNoTerminado,
@@ -19,7 +18,7 @@ from compulab.dominio.pagos.cierre import CierreMensual, franja_del_mes
 from compulab.dominio.pagos.puertos import (
     ConfiguracionTarifas,
     ConsultaMarcas,
-    Notificador,
+    ExportadorPago,
     RepositorioCierres,
 )
 

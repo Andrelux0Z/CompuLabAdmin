@@ -13,7 +13,7 @@ from compulab.dominio.maquinas.reserva import EstadoReserva
 from apoyo_maquinas import (
     FranjasCubiertasFijas, MaquinasEnMemoria, ProgramadorEspia, ReservasEnMemoria, h, maquina,
     reserva)
-from compulab.dominio.compartido.reloj import RelojFijo
+from apoyo_reloj import RelojFijo
 
 AHORA = h(23, 7)                                   # lunes 23 nov, 7:00
 ABIERTO_MARTES = Franja(h(24, 7), h(24, 21))      # turnos cubren el martes 7:00-21:00
