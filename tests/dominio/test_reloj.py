@@ -1,10 +1,11 @@
-"""Pruebas del puerto Reloj y su doble RelojFijo."""
+"""Pruebas del doble RelojFijo contra el puerto Reloj."""
 
 from datetime import datetime
 
 import pytest
 
-from compulab.dominio.compartido import ZONA_COSTA_RICA, FechaSinZonaHoraria, Reloj, RelojFijo
+from compulab.dominio.compartido import ZONA_COSTA_RICA, FechaSinZonaHoraria, Reloj
+from apoyo_reloj import RelojFijo
 
 MOMENTO = datetime(2026, 11, 25, 21, 0, tzinfo=ZONA_COSTA_RICA)
 

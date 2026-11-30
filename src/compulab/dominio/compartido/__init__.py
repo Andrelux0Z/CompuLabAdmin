@@ -7,7 +7,8 @@ from compulab.dominio.compartido.excepciones import (
     SemanaInvalida,
 )
 from compulab.dominio.compartido.franja import Franja
-from compulab.dominio.compartido.reloj import Reloj, RelojFijo
+from compulab.dominio.compartido.puertos import Notificador
+from compulab.dominio.compartido.reloj import Reloj
 from compulab.dominio.compartido.semana import ZONA_COSTA_RICA, Semana
 
 __all__ = [
@@ -15,8 +16,8 @@ __all__ = [
     "FechaSinZonaHoraria",
     "Franja",
     "FranjaInvalida",
+    "Notificador",
     "Reloj",
-    "RelojFijo",
     "Semana",
     "SemanaInvalida",
     "ZONA_COSTA_RICA",

@@ -2,97 +2,126 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cierre de mes · CompuLabAdmin</title>
+  <title>Cierre de octubre 2026 | CompuLabAdmin</title>
   <link rel="stylesheet" href="estilos.css">
   <style>
-    .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .cifra .valor { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .cifra .nombre { color: var(--suave); font-size: 13px; }
-    .encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    .tabla { overflow-x: auto; }
-    tfoot td { font-weight: 700; border-bottom: 0; }
-    h2 { font-size: 16px; margin: 0 0 10px; }
-    .constancia { font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--borde); }
-    .constancia small { color: var(--suave); display: block; }
+    main { max-width: 980px; }
+    .estado-cuenta { background: var(--hoja); border-top: 6px solid var(--tinta); padding: 28px 32px 32px; }
+    @media (max-width: 640px) { .estado-cuenta { padding: 20px 16px; } }
+    .membrete { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;
+      padding-bottom: 20px; border-bottom: 2px solid var(--tinta); }
+    .membrete > div { flex: 1 1 320px; }
+    .membrete .boton { flex: none; }
+    .membrete .detalle { color: var(--tinta-suave); margin-top: 8px; }
+    .sello { display: inline-block; margin-top: 10px; border: 2px solid var(--ok); color: var(--ok); padding: 3px 10px;
+      font: 700 16px/1.2 var(--condensada); transform: rotate(-2deg); }
+
+    .total-grande { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 22px 0 6px; }
+    .total-grande .monto { font: 700 clamp(44px, 7vw, 68px)/1 var(--condensada); font-variant-numeric: tabular-nums; }
+    .total-grande .contexto { color: var(--tinta-suave); }
+
+    .tabla { overflow-x: auto; margin-top: 22px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    caption { text-align: left; font: 700 24px/1 var(--condensada); padding-bottom: 10px; }
+    th { text-align: left; font-weight: 700; font-size: 14px; padding: 8px 10px; border-bottom: 2px solid var(--tinta); vertical-align: bottom; }
+    td { padding: 12px 10px; border-bottom: 1px solid var(--linea); }
+    th.n, td.n { text-align: right; font: 500 19px/1 var(--condensada); font-variant-numeric: tabular-nums; }
+    th.n { font: 700 14px/1.2 var(--texto); }
+    td .categoria { color: var(--tinta-suave); font-size: 14px; }
+    tr.excede td { background: var(--aviso-fondo); }
+    td .sin-pagar { color: var(--aviso); font-weight: 700; }
+    tfoot td { font-weight: 700; border-bottom: 0; padding-top: 14px; }
+    tfoot td.n { font-weight: 700; font-size: 21px; }
+    /* doble raya bajo el total, como en contabilidad */
+    tfoot td.total { border-bottom: 4px double var(--tinta); }
+    .parametros { color: var(--tinta-suave); font-size: 15px; margin-top: 14px; max-width: 70ch; }
+
+    .constancias { margin-top: 36px; }
+    .constancias h2 { padding-bottom: 8px; border-bottom: 2px solid var(--tinta); }
+    .constancias .nota { color: var(--tinta-suave); font-size: 15px; margin: 10px 0 4px; max-width: 70ch; }
+    .constancia { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+    .constancia .quien-cuando { display: block; color: var(--tinta-suave); font-size: 14px; margin-top: 4px; }
   </style>
 </head>
 <body>
-  <header class="barra">
-    <a class="marca" href="index.html">CompuLabAdmin</a>
+  <header class="cabecera"><div class="cabecera-interior">
+    <a class="marca" href="index.html">CompuLab</a>
     <nav><a href="horario.html">Horario</a><a href="reservar.html">Reservar</a><a href="cierre.html" aria-current="page">Cierre de mes</a></nav>
-    <span class="rol">Coordinador de soporte</span>
-  </header>
+    <span class="quien">Coordinación de Soporte</span>
+  </div></header>
   <main>
-    <div class="encabezado">
-      <div>
-        <h1 id="titulo"></h1>
-        <p class="sub" id="cerrado"></p>
+    <article class="estado-cuenta">
+      <div class="membrete">
+        <div>
+          <h1 id="titulo"></h1>
+          <p class="detalle" id="cerrado"></p>
+          <span class="sello">Mes cerrado</span>
+        </div>
+        <button class="boton claro" id="descargar">Descargar archivo para Becas</button>
       </div>
-      <button class="boton" id="descargar">Descargar archivo para Becas (CSV)</button>
-    </div>
 
-    <div class="cifras" id="cifras"></div>
-    <div id="alerta" class="mensaje aviso oculto" role="alert" style="margin:0 0 16px"></div>
+      <div class="total-grande">
+        <span class="monto" id="total"></span>
+        <span class="contexto" id="contexto"></span>
+      </div>
+      <div id="alerta" class="aviso-linea aviso oculto" role="alert"></div>
 
-    <section class="tarjeta tabla" aria-labelledby="t-detalle">
-      <h2 id="t-detalle">Pago por asistente</h2>
-      <table>
-        <thead><tr>
-          <th>Asistente</th><th>Cat.</th><th class="num">Horas normales</th><th class="num">Horas con recargo</th>
-          <th class="num">Horas sobre el tope</th><th class="num">Monto</th>
-        </tr></thead>
-        <tbody id="filas"></tbody>
-        <tfoot id="totales"></tfoot>
-      </table>
-      <p class="sub" id="parametros" style="margin:12px 0 0;font-size:13px"></p>
-    </section>
+      <div class="tabla">
+        <table>
+          <caption>Pago por asistente</caption>
+          <thead><tr>
+            <th>Asistente</th><th class="n">Horas normales</th><th class="n">Horas con recargo</th>
+            <th class="n">Horas sobre el tope</th><th class="n">A pagar</th>
+          </tr></thead>
+          <tbody id="filas"></tbody>
+          <tfoot id="totales"></tfoot>
+        </table>
+      </div>
+      <p class="parametros" id="parametros"></p>
 
-    <section class="tarjeta" style="margin-top:16px" aria-labelledby="t-const">
-      <h2 id="t-const">Constancias</h2>
-      <p class="sub" style="font-size:13px">Un mes cerrado no se recalcula. Las correcciones se hacen por fuera y se dejan anotadas aquí.</p>
-      <div id="constancias"></div>
-    </section>
+      <section class="constancias" aria-labelledby="t-const">
+        <h2 id="t-const">Constancias</h2>
+        <p class="nota">Un mes cerrado no se vuelve a calcular. Si hubo un error, se corrige por fuera del sistema y se anota aquí.</p>
+        <div id="constancias"></div>
+      </section>
+    </article>
   </main>
   <script src="datos.js"></script>
   <script>
     const c = DATOS.cierre;
     const $ = id => document.getElementById(id);
-    // Monto = normales × tarifa + recargo × tarifa × (1 + recargo). Las horas sobre el tope no se pagan.
+    // A pagar = normales × tarifa + con recargo × tarifa × (1 + recargo). Las horas sobre el tope no se pagan.
     const lineas = c.lineas.map(l => {
       const tarifa = c.tarifas[l.categoria];
       return { ...l, tarifa, monto: l.normales * tarifa + l.recargo * tarifa * (1 + c.recargo) };
     });
     const suma = k => lineas.reduce((s, l) => s + l[k], 0);
 
-    $("titulo").textContent = `Cierre de ${c.etiqueta}`;
-    $("cerrado").innerHTML = `<span class="estado ok">✓ Cerrado</span> el ${c.cerradoEn}`;
-    $("cifras").innerHTML = [
-      ["Total a pagar", colones(suma("monto"))],
-      ["Asistentes", lineas.length],
-      ["Horas pagadas", suma("normales") + suma("recargo")],
-      ["Horas sin pagar (sobre tope)", suma("sobreTope")],
-    ].map(([n, v]) => `<div class="tarjeta cifra"><div class="nombre">${n}</div><div class="valor">${v}</div></div>`).join("");
+    $("titulo").textContent = `Cierre de ${c.etiqueta.toLowerCase()}`;
+    $("cerrado").textContent = `Calculado el ${c.cerradoEn} con las marcas de entrada y salida del mes.`;
+    $("total").textContent = colones(suma("monto"));
+    $("contexto").textContent = `a pagar a ${lineas.length} asistentes por ${suma("normales") + suma("recargo")} horas trabajadas`;
 
     const conExceso = lineas.filter(l => l.sobreTope > 0);
     if (conExceso.length) {
       $("alerta").classList.remove("oculto");
-      $("alerta").textContent = "⚠ " + conExceso.map(l => `${l.nombre} trabajó ${l.sobreTope} h por encima de su tope semanal`).join("; ")
-        + ". Esas horas quedaron registradas y no se pagan.";
+      $("alerta").textContent = conExceso.map(l => `${l.nombre} trabajó ${l.sobreTope} h por encima del tope de su beca`).join("; ")
+        + ". Esas horas quedan registradas, pero no se pagan.";
     }
 
-    $("filas").innerHTML = lineas.map(l => `<tr>
-      <td>${l.nombre}</td><td>${l.categoria}</td>
-      <td class="num">${l.normales}</td><td class="num">${l.recargo}</td>
-      <td class="num">${l.sobreTope ? `<span class="estado aviso">⚠ ${l.sobreTope}</span>` : "0"}</td>
-      <td class="num">${colones(l.monto)}</td></tr>`).join("");
-    $("totales").innerHTML = `<tr><td colspan="2">Total</td><td class="num">${suma("normales")}</td><td class="num">${suma("recargo")}</td>
-      <td class="num">${suma("sobreTope")}</td><td class="num">${colones(suma("monto"))}</td></tr>`;
-    $("parametros").textContent = `Tarifas usadas: A ${colones(c.tarifas.A)}/h, B ${colones(c.tarifas.B)}/h. `
-      + `Recargo ${c.recargo * 100} % para turnos que empiezan a las 18:00 o después y fines de semana.`;
+    $("filas").innerHTML = lineas.map(l => `<tr class="${l.sobreTope ? "excede" : ""}">
+      <td>${l.nombre}<br><span class="categoria">Categoría ${l.categoria}</span></td>
+      <td class="n">${l.normales}</td><td class="n">${l.recargo}</td>
+      <td class="n">${l.sobreTope ? `<span class="sin-pagar">${l.sobreTope} sin pagar</span>` : "0"}</td>
+      <td class="n">${colones(l.monto)}</td></tr>`).join("");
+    $("totales").innerHTML = `<tr><td>Total</td><td class="n">${suma("normales")}</td><td class="n">${suma("recargo")}</td>
+      <td class="n">${suma("sobreTope")}</td><td class="n total">${colones(suma("monto"))}</td></tr>`;
+    $("parametros").textContent = `Tarifa por hora: categoría A ${colones(c.tarifas.A)}, categoría B ${colones(c.tarifas.B)}. `
+      + `Recargo del ${c.recargo * 100} % para turnos que empiezan a las 6:00 p. m. o después, y para sábados y domingos.`;
 
     $("constancias").innerHTML = c.constancias.map(k =>
-      `<div class="constancia">${k.texto}<small>${k.fecha} · ${k.autor}</small></div>`).join("")
-      || `<p class="sub">Sin constancias.</p>`;
+      `<div class="constancia">${k.texto}<span class="quien-cuando">${k.autor}, ${k.fecha}</span></div>`).join("")
+      || `<p class="constancia">No hay constancias para este mes.</p>`;
 
     // Mismo formato que ExportadorCsvBecas (src/compulab/infraestructura/exportador_csv_becas.py)
     $("descargar").addEventListener("click", () => {

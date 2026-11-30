@@ -9,7 +9,6 @@ from decimal import Decimal
 import pytest
 
 from compulab.aplicacion.cerrar_mes import COORDINACION_DE_SOPORTE, CerrarMes
-from compulab.dominio.compartido.reloj import RelojFijo
 from compulab.dominio.pagos import (
     CierreInmutable,
     MesNoTerminado,
@@ -26,6 +25,7 @@ from apoyo_pagos import (
     m,
     marca,
 )
+from apoyo_reloj import RelojFijo
 
 PRIMERO_DE_DICIEMBRE = m(12, 1, 0, 5)  # el planificador corre el día 1 a las 00:05
 
